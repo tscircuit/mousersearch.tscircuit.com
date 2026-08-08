@@ -157,7 +157,7 @@ const handleSearchRoute = async (
 ): Promise<Response> => {
   const category = CATEGORY_BY_PATH.get(pathname)
   const searchRequest = createSearchRequest(url, category)
-  const json = isJsonRequest(request, url)
+  const json = pathname === "/api/search" || isJsonRequest(request, url)
 
   if (!searchRequest.query) {
     const message = "A non-empty q or search parameter is required"

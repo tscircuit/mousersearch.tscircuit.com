@@ -32,13 +32,12 @@ describe("worker routes without upstream access", () => {
 
   it("rejects empty API searches before touching D1 or Mouser", async () => {
     const response = await worker.fetch(
-      new Request("https://example.test/api/search", {
-        headers: { accept: "application/json" },
-      }),
+      new Request("https://example.test/api/search"),
       {} as Env,
       context,
     )
     expect(response.status).toBe(400)
+    expect(response.headers.get("content-type")).toContain("application/json")
     expect(await response.json()).toEqual({
       error: { message: "A non-empty q or search parameter is required" },
     })
