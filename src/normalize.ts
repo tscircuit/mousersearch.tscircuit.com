@@ -199,7 +199,7 @@ const parseEngineeringValue = (raw: string): number | null => {
   const match = raw
     .trim()
     .replaceAll(",", "")
-    .match(/^(-?\d+(?:\.\d+)?)\s*([TGMkmunpµμ]?)/)
+    .match(/^(-?\d+(?:\.\d+)?)\s*([TGMKkmunpµμ]?)/)
   if (!match) return null
   const value = Number(match[1])
   if (!Number.isFinite(value)) return null
@@ -207,6 +207,7 @@ const parseEngineeringValue = (raw: string): number | null => {
     T: 1e12,
     G: 1e9,
     M: 1e6,
+    K: 1e3,
     k: 1e3,
     m: 1e-3,
     u: 1e-6,
@@ -272,11 +273,8 @@ const matchesParameter = (
   return values.some((value) => {
     const actualNumber = parseEngineeringValue(value)
     if (expectedNumber !== null && actualNumber !== null) {
-      const scale = Math.max(
-        Math.abs(expectedNumber),
-        Math.abs(actualNumber),
-        1,
-      )
+      const scale = Math.max(Math.abs(expectedNumber), Math.abs(actualNumber))
+      if (scale === 0) return true
       return Math.abs(expectedNumber - actualNumber) / scale < 0.001
     }
     return value.toLowerCase().includes(expected.toLowerCase())
