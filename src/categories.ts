@@ -1,9 +1,16 @@
 export interface CategoryDefinition {
   path: string
   label: string
+  aliases?: string[]
   query: string
   responseKey: string
-  filters?: Array<{ name: string; label: string; placeholder?: string }>
+  filters?: Array<{
+    name: string
+    label: string
+    placeholder?: string
+    includeInKeywords?: boolean
+  }>
+  requiredPostFilters?: Record<string, string>
 }
 
 const commonPackage = {
@@ -11,6 +18,17 @@ const commonPackage = {
   label: "Package",
   placeholder: "0603",
 }
+
+// The supplier search takes keywords. Apply structured filters to the returned
+// page so that a stock threshold or an array dimension isn't a search term.
+const imagingFilters = [
+  { name: "sensor_type", label: "Sensor Type", placeholder: "CMOS" },
+  { name: "array_type", label: "Array Type", placeholder: "Area or Linear" },
+  { name: "resolution", label: "Resolution", placeholder: "1920x1080" },
+  { name: "shutter", label: "Shutter", placeholder: "Global" },
+  { name: "package", label: "Package", placeholder: "Module" },
+  { name: "stock_min", label: "Stock Min", placeholder: "10" },
+].map((filter) => ({ ...filter, includeInKeywords: false }))
 
 export const CATEGORY_DEFINITIONS: CategoryDefinition[] = [
   {
@@ -178,6 +196,29 @@ export const CATEGORY_DEFINITIONS: CategoryDefinition[] = [
     label: "Gas Sensors",
     query: "gas sensor",
     responseKey: "gas_sensors",
+  },
+  {
+    path: "/cameras/list",
+    label: "Cameras",
+    aliases: ["Camera Modules", "Camera Boards"],
+    query: "camera module",
+    responseKey: "cameras",
+    requiredPostFilters: { imaging_category: "camera" },
+    filters: imagingFilters,
+  },
+  {
+    path: "/image_sensors/list",
+    label: "Image Sensors",
+    aliases: [
+      "CMOS Sensors",
+      "CMOS Image Sensors",
+      "CCD Sensors",
+      "CCD Image Sensors",
+    ],
+    query: "image sensor",
+    responseKey: "image_sensors",
+    requiredPostFilters: { imaging_category: "image_sensor" },
+    filters: imagingFilters,
   },
   {
     path: "/hdmi_ports/list",
@@ -371,6 +412,7 @@ export const buildCategoryKeywords = (
   params: URLSearchParams,
 ): string => {
   const values = (category.filters ?? [])
+    .filter((filter) => filter.includeInKeywords !== false)
     .map((filter) => params.get(filter.name)?.trim())
     .filter((value): value is string => Boolean(value))
 

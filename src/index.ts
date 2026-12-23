@@ -96,10 +96,15 @@ const refreshSearch = async (
 }> => {
   const upstream = await getClient(env).keywordSearch(searchRequest)
   const normalized = normalizeKeywordResponse(upstream.response)
-  const filterOptions = buildMouserFilterOptions(normalized)
-  const components = applyPostFilters(
-    applyDynamicFilters(normalized, searchRequest, filterOptions),
-    searchRequest.postFilters,
+  const candidates = applyPostFilters(normalized, searchRequest.postFilters)
+  // Exclude accessories and the other category from imaging filter suggestions.
+  const filterOptions = buildMouserFilterOptions(
+    searchRequest.postFilters.imaging_category ? candidates : normalized,
+  )
+  const components = applyDynamicFilters(
+    candidates,
+    searchRequest,
+    filterOptions,
   )
   const cached = await putCachedSearch(
     env,

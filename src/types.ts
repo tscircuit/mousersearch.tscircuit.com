@@ -122,6 +122,10 @@ export type MouserKeywordRequest =
     }
 
 export interface NormalizedPart {
+  sensor_type?: string | null
+  array_type?: string | null
+  resolution?: string | null
+  shutter?: string | null
   mouser_product_number: string
   supplier_part_number: string
   mfr: string

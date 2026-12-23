@@ -1,3 +1,4 @@
+import { filterImagingParts } from "./imaging"
 import type {
   MouserFilterOptions,
   MouserKeywordResponse,
@@ -288,6 +289,12 @@ export const applyPostFilters = (
   filters: Record<string, string> | undefined,
 ): NormalizedPart[] => {
   if (!filters || Object.keys(filters).length === 0) return parts
+  if (filters.imaging_category) {
+    const matches = filterImagingParts(parts, filters)
+    return filters.package
+      ? matches.filter((part) => matchesPackage(part, filters.package))
+      : matches
+  }
   return parts.filter((part) =>
     Object.entries(filters).every(([name, expected]) =>
       name === "package"
